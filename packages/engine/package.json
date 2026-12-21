@@ -1,6 +1,7 @@
 {
   "name": "@hexblade/engine",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Deterministic, grid-agnostic tactical combat engine with event sourcing",
   "type": "module",
   "main": "./dist/index.js",

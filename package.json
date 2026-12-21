@@ -2,6 +2,7 @@
   "name": "hexblade-monorepo",
   "private": true,
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Deterministic, grid-agnostic tactical combat engine and Canvas 2D renderer",
   "scripts": {
     "dev": "pnpm --filter @hexblade/playground dev",

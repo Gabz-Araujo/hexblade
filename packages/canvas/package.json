@@ -1,6 +1,7 @@
 {
   "name": "@hexblade/canvas",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Zero-dependency, topology-agnostic Canvas 2D tactical viewport for Hexblade",
   "type": "module",
   "main": "./dist/index.js",
