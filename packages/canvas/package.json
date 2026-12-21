@@ -1,0 +1,21 @@
+{
+  "name": "@hexblade/canvas",
+  "version": "0.1.0",
+  "description": "Zero-dependency, topology-agnostic Canvas 2D tactical viewport for Hexblade",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@hexblade/engine": "workspace:*"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

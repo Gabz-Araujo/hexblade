@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hexblade — Tactical Arena Playground</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #0b0f17;
+        color: #e2e8f0;
+        height: 100vh;
+        display: grid;
+        grid-template-rows: 48px 1fr;
+        overflow: hidden;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 16px;
+        background: #111827;
+        border-bottom: 1px solid #1f2937;
+      }
+      header h1 {
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin: 0 8px 0 0;
+        color: #f8fafc;
+      }
+      button,
+      select,
+      input[type='number'] {
+        background: #1e293b;
+        color: #f8fafc;
+        border: 1px solid #334155;
+        border-radius: 6px;
+        padding: 5px 10px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #334155;
+      }
+      button.primary {
+        background: #0ea5e9;
+        border-color: #38bdf8;
+        color: #082f49;
+        font-weight: 700;
+      }
+      button.primary:hover {
+        background: #38bdf8;
+      }
+      input[type='number'] {
+        width: 84px;
+        cursor: text;
+      }
+      label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: #cbd5e1;
+      }
+      .spacer {
+        flex: 1;
+      }
+      .badge {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        border: 1px solid #166534;
+        background: rgba(22, 163, 74, 0.16);
+        color: #4ade80;
+      }
+      .badge.error {
+        border-color: #991b1b;
+        background: rgba(239, 68, 68, 0.2);
+        color: #f87171;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 1fr 320px;
+        min-height: 0;
+      }
+      #canvas-wrap {
+        position: relative;
+        min-width: 0;
+        min-height: 0;
+      }
+      canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #hint {
+        position: absolute;
+        left: 12px;
+        bottom: 12px;
+        font-size: 11px;
+        color: #94a3b8;
+        background: rgba(15, 23, 42, 0.8);
+        padding: 5px 9px;
+        border-radius: 6px;
+        border: 1px solid #1e293b;
+        pointer-events: none;
+      }
+      aside {
+        background: #0f172a;
+        border-left: 1px solid #1f2937;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .panel {
+        padding: 12px 14px;
+        border-bottom: 1px solid #1e293b;
+      }
+      .panel h2 {
+        margin: 0 0 8px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #94a3b8;
+      }
+      #turn-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .unit-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 8px;
+        border-radius: 6px;
+        background: #162033;
+        font-size: 12px;
+        border: 1px solid transparent;
+      }
+      .unit-row.active {
+        border-color: #fbbf24;
+        background: #1e293b;
+      }
+      .unit-row.dead {
+        opacity: 0.4;
+        text-decoration: line-through;
+      }
+      .faction-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        margin-right: 6px;
+      }
+      #status-msg {
+        font-size: 12px;
+        color: #fbbf24;
+        min-height: 16px;
+        margin-top: 6px;
+      }
+      #log-panel {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      #event-log {
+        flex: 1;
+        overflow-y: auto;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        line-height: 1.5;
+        color: #cbd5e1;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .log-entry {
+        padding: 3px 6px;
+        border-radius: 4px;
+        background: #111827;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Hexblade</h1>
+      <label>
+        Grid
+        <select id="topology-select">
+          <option value="hex" selected>Hex (Pointy-Top)</option>
+          <option value="square">Square (Chebyshev)</option>
+        </select>
+      </label>
+      <label>
+        Seed
+        <input id="seed-input" type="number" value="2026" />
+      </label>
+      <button id="reset-btn">Reset</button>
+      <button id="fit-btn">Fit</button>
+      <label>
+        <input id="coords-toggle" type="checkbox" />
+        Coords
+      </label>
+      <button id="end-turn-btn" class="primary">End Turn (E)</button>
+      <span class="spacer"></span>
+      <span id="oracle-badge" class="badge">ORACLE OK</span>
+    </header>
+    <main>
+      <div id="canvas-wrap">
+        <canvas id="arena"></canvas>
+        <div id="hint">Left click: move / attack · Right or Shift+drag: pan · Wheel: zoom · E: end turn</div>
+      </div>
+      <aside>
+        <div class="panel">
+          <h2 id="round-heading">Round 1</h2>
+          <ul id="turn-list"></ul>
+          <div id="status-msg"></div>
+        </div>
+        <div class="panel" id="log-panel">
+          <h2>Event Log</h2>
+          <div id="event-log"></div>
+        </div>
+      </aside>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
